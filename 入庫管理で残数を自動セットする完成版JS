@@ -1,0 +1,37 @@
+(function() {
+  'use strict';
+
+  // ===== 設定ここだけ =====
+  const IN_QTY_FIELD = '入庫数M'; // 入庫数のフィールドコード
+  const REMAIN_FIELD = '残数M';   // 残数のフィールドコード
+  // ======================
+
+  kintone.events.on('app.record.create.submit', function(event) {
+    const record = event.record;
+
+    // フィールドが存在しない場合
+    if (!record[IN_QTY_FIELD] || !record[REMAIN_FIELD]) {
+      event.error = 'フィールドコードを確認してください。';
+      return event;
+    }
+
+    const inQty = record[IN_QTY_FIELD].value;
+
+    // 入庫数が未入力なら何もしない
+    if (inQty === '' || inQty === null || inQty === undefined) {
+      return event;
+    }
+
+    // 数値チェック
+    if (isNaN(Number(inQty))) {
+      record[IN_QTY_FIELD].error = '入庫数は数値で入力してください。';
+      return event;
+    }
+
+    // 新規保存時だけ、残数 = 入庫数
+    record[REMAIN_FIELD].value = inQty;
+
+    return event;
+  });
+
+})();
